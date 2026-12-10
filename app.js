@@ -1594,7 +1594,7 @@ function renderClearedPanel() {
     <section class="cleared-panel-image" aria-label="Painel limpo">
       <picture>
         <source media="(max-width: 900px)" srcset="assets/painel-limpo-celular.jpg?v=20261118" />
-        <img src="assets/painel-limpo.jpg?v=20261025b" alt="TV Globo DF" />
+        <img src="assets/painel-limpo.png?v=20261210" alt="TV Globo DF" />
       </picture>
     </section>
   `;
