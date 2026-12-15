@@ -47,7 +47,14 @@
     return result;
   }
   function parse(text) {
-    const rows = parseCsv(text), groups = {}, dates = new Set();
+    const rows = parseCsv(text), groups = {};
+    // Older exports without DataRoteiro still use the airing date.
+    const dates = new Set(rows.map(row => {
+      if (row.DATAROTEIRO === undefined) return dateISO(row.DATAEXIBICAO);
+      try { return dateISO(row.DATAROTEIRO); }
+      catch { throw new Error('DataRoteiro inválida ou ausente: ' + (row.DATAROTEIRO || '(vazio)')); }
+    }));
+    if (dates.size > 1) throw new Error('A base contém mais de uma data de roteiro. Envie um único roteiro.');
     const isDf2Bulletin = row => /^PD\d*$/.test(normalize(row.SEGMENTO)) &&
       [row.PROGRAMA, row.APRESENTA, row.TITULO].some(value => /\bBOLETIM DF2\b/.test(normalize(value)));
     let previous = '';
@@ -55,7 +62,7 @@
       if (isDf2Bulletin(row)) { previous = ''; return; }
       const name = aliases[normalize(row.APRESENTA)] || aliases[normalize(row.PROGRAMA)];
       if (!name) { previous = ''; return; }
-      const date = dateISO(row.DATAEXIBICAO); dates.add(date);
+      const date = dateISO(row.DATAEXIBICAO);
       seconds(row.HORAINICIO); const length = seconds(row.DURACAO);
       const group = groups[name] ||= { program: name, date, time: '', productionSeconds: 0, blocks: 0, intervals: 0, calls: [] };
       const segment = normalize(row.SEGMENTO);
@@ -71,10 +78,10 @@
     rows.forEach(row => {
       if (normalize(row.MODALIDADE) !== 'CH') return;
       const title = normalize(row.TITULO);
-      if (title.includes('ELEITORAL')) return;
+      if (title.includes('ELEITORAL') || title.includes('PILULA')) return;
       Object.entries(callTitles).forEach(([name, pattern]) => {
         if (!groups[name] || !pattern.test(title)) return;
-        dates.add(dateISO(row.DATAEXIBICAO));
+        dateISO(row.DATAEXIBICAO);
         seconds(row.HORAINICIO); seconds(row.DURACAO);
         groups[name].calls.push({ id: /^(SW-1|SW-2)$/i.test(row.ID) ? 'AO VIVO' : row.ID, name: row.TITULO, duration: row.DURACAO, time: row.HORAINICIO });
       });
@@ -84,12 +91,11 @@
       if (bulletins.length > 1) throw new Error('A base contém mais de um BOLETIM DF2 em PD. Envie uma base com um único boletim para preencher o campo BOLETIM.');
       if (bulletins.length) {
         const row = bulletins[0];
-        dates.add(dateISO(row.DATAEXIBICAO));
+        dateISO(row.DATAEXIBICAO);
         seconds(row.HORAINICIO); seconds(row.DURACAO);
         groups.DF2.bulletin = { id: /^(SW-1|SW-2)$/i.test(row.ID) ? 'AO VIVO' : row.ID, name: row.TITULO || row.APRESENTA || row.PROGRAMA, duration: row.DURACAO, time: row.HORAINICIO };
       }
     }
-    if (dates.size > 1) throw new Error('A base contém mais de uma data. Envie um arquivo de um único dia.');
     const programs = Object.values(groups);
     if (!programs.length) throw new Error('Nenhum dos quatro programas foi encontrado na base.');
     programs.forEach(program => {
