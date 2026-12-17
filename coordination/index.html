@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Coordena&ccedil;&atilde;o | Painel de Programa&ccedil;&atilde;o</title>
     <meta name="description" content="Entrada de informa&ccedil;&otilde;es do Painel de Programa&ccedil;&atilde;o" />
-    <link rel="stylesheet" href="../styles.css?v=87" />
+    <link rel="stylesheet" href="../styles.css?v=95" />
   </head>
   <body>
     <main class="coordination-shell">
@@ -67,11 +67,6 @@
             </select>
           </label>
 
-          <label class="intervals-count-field">
-            <span>INTERVALOS</span>
-            <input name="intervals" type="number" min="0" step="1" />
-          </label>
-
           <div class="community-block-fields is-hidden">
             <label>
               <span>BLOCO 1</span>
@@ -91,26 +86,22 @@
             <div id="calls-list" class="calls-list"></div>
           </section>
 
-          <section class="bulletin-section wide-field" aria-label="Boletim">
+          <section class="bulletin-section wide-field is-hidden" aria-label="Boletim DF2">
             <div class="section-title">
-              <span id="bulletin-title">BOLETIM</span>
+              <span>BOLETIM DF2</span>
             </div>
             <div class="bulletin-row">
               <label>
-                <span>ID</span>
-                <input data-bulletin-field="id" placeholder="ID DO BOLETIM" />
-              </label>
-              <label>
-                <span>NOME</span>
-                <input data-bulletin-field="name" placeholder="NOME DO BOLETIM" />
+                <span>HOR&Aacute;RIO</span>
+                <input data-bulletin-field="time" type="time" step="1" />
               </label>
               <label>
                 <span>DURA&Ccedil;&Atilde;O</span>
                 <input data-bulletin-field="duration" type="time" step="1" />
               </label>
               <label>
-                <span>HOR&Aacute;RIO</span>
-                <input data-bulletin-field="time" type="time" step="1" />
+                <span>BLOCOS</span>
+                <input data-bulletin-field="blocks" type="number" min="1" step="1" />
               </label>
             </div>
           </section>
@@ -119,7 +110,7 @@
             <span>OBSERVA&Ccedil;&Otilde;ES</span>
             <div class="notes-toolbar" aria-label="Formata&ccedil;&atilde;o das observa&ccedil;&otilde;es">
               <button type="button" data-notes-command="bold" aria-label="Negrito">B</button>
-              <button type="button" data-notes-color="#5d6a72" aria-label="Cinza" style="--swatch-color: #5d6a72"></button>
+              <button type="button" data-notes-color="#000000" aria-label="Padrão" title="Padrão" style="--swatch-color: #000000"></button>
               <button type="button" data-notes-color="#007ed6" aria-label="Azul" style="--swatch-color: #007ed6"></button>
               <button type="button" data-notes-color="#ff7a00" aria-label="Laranja" style="--swatch-color: #ff7a00"></button>
               <button type="button" data-notes-color="#d71964" aria-label="Rosa" style="--swatch-color: #d71964"></button>
@@ -170,8 +161,8 @@
     </template>
 
     <script src="../config.js?v=32"></script>
-    <script src="../exhibition-import.js?v=7"></script>
-    <script src="../app.js?v=81"></script>
+    <script src="../exhibition-import.js?v=9"></script>
+    <script src="../app.js?v=93"></script>
   </body>
 </html>
 

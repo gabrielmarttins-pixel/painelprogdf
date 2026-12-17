@@ -244,7 +244,7 @@ textarea {
   border-radius: 6px;
   padding: 11px 12px;
   background: #ffffff;
-  color: var(--ink);
+  color: #000;
   outline: none;
   white-space: pre-wrap;
 }
@@ -340,7 +340,7 @@ textarea:focus,
 }
 
 .bulletin-row {
-  grid-template-columns: minmax(80px, 0.6fr) minmax(180px, 1.6fr) minmax(120px, 1fr) minmax(120px, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .icon-button {
@@ -482,6 +482,10 @@ textarea:focus,
   filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.38));
 }
 
+[data-background="globo-esporte"] .program-logo {
+  height: clamp(96px, 16vh, 195px);
+}
+
 .program-summary {
   display: flex;
   flex-wrap: wrap;
@@ -565,6 +569,26 @@ textarea:focus,
   justify-items: stretch;
 }
 
+.bulletin-logo {
+  position: relative;
+  display: block;
+  width: 148px;
+  max-width: 100%;
+}
+
+.bulletin-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bulletin-logo .bulletin-logo-white-text {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 82.5% 0);
+  filter: brightness(0) invert(1);
+}
+
 .display-section h2 {
   margin: 0;
   color: var(--muted);
@@ -638,6 +662,17 @@ textarea:focus,
   background: rgba(0, 112, 210, 0.34);
 }
 
+.display-call-row.bulletin-df2-row {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.bulletin-df2-row > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .display-call-row span,
 .display-call-row strong {
   overflow-wrap: normal;
@@ -666,6 +701,14 @@ textarea:focus,
   overflow-wrap: anywhere;
   line-height: 1.25;
   white-space: pre-wrap;
+}
+
+.observation-colored-text {
+  background-color: rgba(255, 255, 255, 0.94);
+  border-radius: 0.25em;
+  padding: 0 0.18em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .status-pill {
@@ -1034,9 +1077,7 @@ textarea:focus,
   .coordination-shell .call-row,
   .coordination-shell .bulletin-row { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--soft); gap: 12px; }
   .coordination-shell .call-row > label:nth-child(1),
-  .coordination-shell .call-row > label:nth-child(2),
-  .coordination-shell .bulletin-row > label:nth-child(1),
-  .coordination-shell .bulletin-row > label:nth-child(2) { grid-column: 1 / -1; }
+  .coordination-shell .call-row > label:nth-child(2) { grid-column: 1 / -1; }
   .coordination-shell [data-remove-call] { grid-column: 1 / -1; justify-self: end; width: auto; min-height: 44px; padding: 0 14px; }
   .coordination-shell [data-remove-call]::after { content: " Remover chamada"; font-size: 0.85rem; }
   .coordination-shell .notes-editor { font-size: 16px; min-height: 150px; line-height: 1.5; overflow-wrap: anywhere; }
@@ -1069,6 +1110,7 @@ textarea:focus,
   .program-summary { max-width: 100%; border-radius: 18px; padding: 10px 14px; font-size: 0.95rem; line-height: 1.4; gap: 6px 12px; }
   .program-summary span[aria-hidden] { display: none; }
   .program-logo { width: min(80%, 360px); max-width: 100%; height: auto; max-height: 140px; }
+  [data-background="globo-esporte"] .program-logo { width: min(90%, 410px); height: auto; max-height: 160px; }
   .program-hero h1 { font-size: clamp(2rem, 9vw, 4rem); }
   .countdown-panel { transform: none; align-self: auto; min-width: 0; padding: 0; gap: 14px; }
   .countdown-panel .card-meta { font-size: 1.4rem; }

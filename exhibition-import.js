@@ -55,11 +55,27 @@
       catch { throw new Error('DataRoteiro inválida ou ausente: ' + (row.DATAROTEIRO || '(vazio)')); }
     }));
     if (dates.size > 1) throw new Error('A base contém mais de uma data de roteiro. Envie um único roteiro.');
+    const ownBulletinSchedule = [...dates][0] >= '2027-01-01';
+    const namesBulletin = value => /\bBOLETIM DF2\b/.test(normalize(value));
     const isDf2Bulletin = row => /^PD\d*$/.test(normalize(row.SEGMENTO)) &&
-      [row.PROGRAMA, row.APRESENTA, row.TITULO].some(value => /\bBOLETIM DF2\b/.test(normalize(value)));
+      [row.PROGRAMA, row.APRESENTA, row.TITULO].some(namesBulletin);
+    const isBulletinInterval = row => ownBulletinSchedule && /^PT\d+$/.test(normalize(row.SEGMENTO)) &&
+      [row.PROGRAMA, row.APRESENTA].some(namesBulletin);
+    const bulletinBlocks = [];
+    let bulletinIntervals = 0;
     let previous = '';
     rows.forEach(row => {
-      if (isDf2Bulletin(row)) { previous = ''; return; }
+      if (isDf2Bulletin(row)) {
+        bulletinBlocks.push(row);
+        previous = '';
+        return;
+      }
+      if (isBulletinInterval(row)) {
+        const key = `BOLETIM DF2|${row.DATAEXIBICAO}|${normalize(row.SEGMENTO)}`;
+        if (previous !== key) bulletinIntervals++;
+        previous = key;
+        return;
+      }
       const name = aliases[normalize(row.APRESENTA)] || aliases[normalize(row.PROGRAMA)];
       if (!name) { previous = ''; return; }
       const date = dateISO(row.DATAEXIBICAO);
@@ -87,13 +103,25 @@
       });
     });
     if (groups.DF2) {
-      const bulletins = rows.filter(isDf2Bulletin);
-      if (bulletins.length > 1) throw new Error('A base contém mais de um BOLETIM DF2 em PD. Envie uma base com um único boletim para preencher o campo BOLETIM.');
-      if (bulletins.length) {
-        const row = bulletins[0];
-        dateISO(row.DATAEXIBICAO);
-        seconds(row.HORAINICIO); seconds(row.DURACAO);
-        groups.DF2.bulletin = { id: /^(SW-1|SW-2)$/i.test(row.ID) ? 'AO VIVO' : row.ID, name: row.TITULO || row.APRESENTA || row.PROGRAMA, duration: row.DURACAO, time: row.HORAINICIO };
+      if (!ownBulletinSchedule && bulletinBlocks.length > 1) throw new Error('A base contém mais de um BOLETIM DF2 em PD. Envie uma base com um único boletim para preencher o campo BOLETIM.');
+      if (bulletinBlocks.length) {
+        const firstBlock = bulletinBlocks[0];
+        const productionSeconds = bulletinBlocks.reduce((total, row) => {
+          dateISO(row.DATAEXIBICAO);
+          seconds(row.HORAINICIO);
+          return total + seconds(row.DURACAO);
+        }, 0);
+        if (productionSeconds >= 86400) throw new Error('Produção maior que 24 horas para o BOLETIM DF2.');
+        groups.DF2.bulletin = {
+          id: /^(SW-1|SW-2)$/i.test(firstBlock.ID) ? 'AO VIVO' : firstBlock.ID,
+          name: ownBulletinSchedule ? 'BOLETIM DF2' : firstBlock.TITULO || firstBlock.APRESENTA || firstBlock.PROGRAMA,
+          duration: duration(productionSeconds),
+          time: firstBlock.HORAINICIO,
+          blocks: String(bulletinBlocks.length),
+        };
+        if (ownBulletinSchedule) {
+          groups.DF2.bulletin.intervals = String(bulletinIntervals);
+        }
       }
     }
     const programs = Object.values(groups);
