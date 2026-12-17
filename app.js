@@ -1483,19 +1483,22 @@ function initDisplay() {
 
       const card = document.createElement("article");
       card.className = "display-card program-display-card";
+      const palette = Object.hasOwn(artworkPalettes, program.program) ? artworkPalettes[program.program] : artworkPalettes.DF2;
+      card.style.setProperty("--program-accent-start", palette.start);
+      card.style.setProperty("--program-accent-middle", palette.middle);
+      card.style.setProperty("--program-accent-end", palette.end);
       card.innerHTML = `
         <section class="program-hero" aria-label="Informa\u00e7\u00f5es do programa">
-          <div class="program-summary">
-            <span>PRODU\u00c7\u00c3O: ${escapeHtml(program.production || "N\u00e3o informado")}</span>
-            <span aria-hidden="true">|</span>
-            <span>BLOCOS: ${escapeHtml(getProgramBlocksDisplay(program))}</span>
-
-          </div>
           ${renderProgramLogo(program.program)}
         </section>
         <section class="countdown-panel" aria-label="Contagem regressiva">
           <span class="card-meta">${escapeHtml(normalizeTimeWithSeconds(program.time) || "--:--:--")}</span>
           <strong id="program-countdown" data-state="${escapeHtml(getCountdownState(program.date, program.time))}">${escapeHtml(getCountdown(program.date, program.time))}</strong>
+          <div class="program-summary">
+            <span>PRODU\u00c7\u00c3O: ${escapeHtml(program.production || "N\u00e3o informado")}</span>
+            <span aria-hidden="true">|</span>
+            <span>BLOCOS: ${escapeHtml(getProgramBlocksDisplay(program))}</span>
+          </div>
         </section>
         <div class="display-bottom">
           <div class="calls-stack">
@@ -1541,7 +1544,7 @@ function renderBulletin(bulletin, programName) {
   if (programName !== "DF2" || !hasBulletinData(bulletin)) return "";
 
   const time = (bulletin.time || "--:--").replace(/^(\d{2}:\d{2}):\d{2}$/, "$1");
-  const production = formatDurationMinutesSeconds(bulletin.duration) || "--:--";
+  const production = (bulletin.duration || "00:00:00").replace(/^(\d{2}:\d{2})$/, "00:$1");
   const summary = `${time} | PRODU\u00c7\u00c3O: ${production} | BLOCOS: ${bulletin.blocks || "—"}`;
 
   return `
